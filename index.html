@@ -1,0 +1,1596 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#4c75ff" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Nova Bank" />
+  <title>Nova Bank</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg-1: #12204b;
+      --bg-2: #27448a;
+      --glass: rgba(255, 255, 255, 0.18);
+      --glass-strong: rgba(255, 255, 255, 0.22);
+      --glass-border: rgba(255, 255, 255, 0.26);
+      --text: #f8fbff;
+      --muted: #d5def7;
+      --track: rgba(255, 255, 255, 0.18);
+      --accent: #9eb8ff;
+      --success: #42db8a;
+      --success-dark: #0f6c39;
+      --shadow: 0 28px 80px rgba(7, 18, 52, 0.28);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      min-height: 100%;
+      margin: 0;
+      background: #365cc9;
+    }
+
+    body {
+      min-height: 100%;
+      margin: 0;
+    }
+
+    body {
+      overflow-x: hidden;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 8% 18%, rgba(168, 178, 255, 0.56), transparent 24rem),
+        radial-gradient(circle at 85% 12%, rgba(76, 233, 255, 0.34), transparent 22rem),
+        radial-gradient(circle at 86% 82%, rgba(255, 118, 195, 0.32), transparent 26rem),
+        radial-gradient(circle at 12% 82%, rgba(148, 255, 206, 0.26), transparent 22rem),
+        linear-gradient(165deg, #456fd8 0%, #1a2d66 100%);
+      position: relative;
+    }
+
+    body::before,
+    body::after {
+      content: "";
+      position: fixed;
+      inset: auto;
+      z-index: 0;
+      width: 26rem;
+      height: 26rem;
+      border-radius: 50%;
+      filter: blur(54px);
+      pointer-events: none;
+      opacity: 0.46;
+      animation: floatGlow 18s ease-in-out infinite alternate;
+    }
+
+    body::before {
+      top: -6rem;
+      left: -5rem;
+      background: linear-gradient(135deg, #86a1ff, #73f2ff, #a870ff);
+    }
+
+    body::after {
+      right: -7rem;
+      bottom: -7rem;
+      background: linear-gradient(135deg, #ff80c9, #ffd86f, #79f2ff);
+      animation-duration: 22s;
+      animation-direction: alternate-reverse;
+    }
+
+    .ambient-blur {
+      position: fixed;
+      z-index: 0;
+      border-radius: 50%;
+      pointer-events: none;
+      filter: blur(70px);
+      opacity: 0.34;
+      mix-blend-mode: screen;
+      animation: colorDrift 24s ease-in-out infinite alternate;
+    }
+
+    .ambient-blur.one {
+      width: 22rem;
+      height: 22rem;
+      top: 18%;
+      left: -5rem;
+      background: linear-gradient(135deg, #7fd8ff, #70ffcf);
+    }
+
+    .ambient-blur.two {
+      width: 26rem;
+      height: 26rem;
+      top: 36%;
+      right: -9rem;
+      background: linear-gradient(135deg, #8d7dff, #ff8ed8);
+      animation-duration: 30s;
+      animation-delay: -8s;
+    }
+
+    .ambient-blur.three {
+      width: 20rem;
+      height: 20rem;
+      bottom: 8%;
+      left: 20%;
+      background: linear-gradient(135deg, #ffe17a, #8cf7ff);
+      animation-duration: 28s;
+      animation-delay: -14s;
+    }
+
+    @keyframes floatGlow {
+      0% {
+        transform: translate3d(0, 0, 0) scale(1);
+      }
+      100% {
+        transform: translate3d(1rem, 1.2rem, 0) scale(1.08);
+      }
+    }
+
+    @keyframes colorDrift {
+      0% {
+        transform: translate3d(0, 0, 0) scale(1);
+      }
+      33% {
+        transform: translate3d(1.2rem, -1rem, 0) scale(1.06);
+      }
+      66% {
+        transform: translate3d(-0.8rem, 1.1rem, 0) scale(0.98);
+      }
+      100% {
+        transform: translate3d(0.8rem, -0.7rem, 0) scale(1.08);
+      }
+    }
+
+    button,
+    input {
+      font: inherit;
+    }
+
+    button {
+      color: inherit;
+    }
+
+    .app {
+      position: relative;
+      z-index: 1;
+      width: min(100%, 540px);
+      min-height: 100vh;
+      min-height: 100dvh;
+      margin: 0 auto;
+      padding:
+        calc(24px + env(safe-area-inset-top))
+        calc(18px + env(safe-area-inset-right))
+        calc(126px + env(safe-area-inset-bottom))
+        calc(18px + env(safe-area-inset-left));
+    }
+
+    .glass-card {
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0.12));
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(26px) saturate(165%);
+      -webkit-backdrop-filter: blur(26px) saturate(165%);
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 16px;
+      border-radius: 24px;
+      margin-bottom: 24px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-mark {
+      display: grid;
+      place-items: center;
+      width: 42px;
+      height: 42px;
+      border-radius: 15px;
+      background: linear-gradient(135deg, #92a1ff 0%, #54efff 52%, #9e6cff 100%);
+      color: #ffffff;
+      font-weight: 900;
+      box-shadow: 0 12px 32px rgba(111, 123, 255, 0.42);
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 20px;
+      line-height: 1;
+      letter-spacing: -0.04em;
+    }
+
+    .brand p {
+      margin: 5px 0 0;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .profile {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      background:
+        radial-gradient(circle at 35% 28%, rgba(255,255,255,0.36), transparent 28%),
+        linear-gradient(135deg, rgba(255,255,255,0.12), rgba(255,255,255,0.05));
+      backdrop-filter: blur(12px);
+    }
+
+    .notification {
+      position: fixed;
+      z-index: 20;
+      top: 18px;
+      left: 50%;
+      width: min(calc(100% - 28px), 485px);
+      padding: 15px 16px;
+      border-radius: 18px;
+      border: 1px solid rgba(66, 219, 138, 0.52);
+      background: rgba(11, 41, 28, 0.82);
+      box-shadow: 0 18px 55px rgba(0, 0, 0, 0.36);
+      backdrop-filter: blur(22px);
+      color: #ecfff4;
+      transform: translate(-50%, -140%);
+      opacity: 0;
+      transition: transform 280ms ease, opacity 280ms ease;
+    }
+
+    .notification.show {
+      transform: translate(-50%, 0);
+      opacity: 1;
+    }
+
+    .notification strong {
+      display: block;
+      font-size: 14px;
+      margin-bottom: 3px;
+    }
+
+    .notification span {
+      font-size: 13px;
+      color: #c6f4d7;
+    }
+
+    .section-heading {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 14px;
+      padding: 0 2px;
+    }
+
+    .section-heading h2 {
+      margin: 0;
+      font-size: 17px;
+      letter-spacing: -0.03em;
+    }
+
+    .section-heading span {
+      color: var(--muted);
+      font-size: 12px;
+      text-align: right;
+    }
+
+    .cards-shell {
+      position: relative;
+      margin: 0 -18px;
+    }
+
+    .cards-track {
+      display: flex;
+      gap: 16px;
+      overflow-x: auto;
+      padding: 6px 18px 18px;
+      scrollbar-width: none;
+      scroll-snap-type: x mandatory;
+      scroll-behavior: smooth;
+      overscroll-behavior-inline: contain;
+    }
+
+    .cards-track::-webkit-scrollbar {
+      display: none;
+    }
+
+
+
+    .bank-card {
+      position: relative;
+      flex: 0 0 min(84vw, 400px);
+      height: 248px;
+      overflow: hidden;
+      padding: 22px 24px 20px;
+      border-radius: 28px;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      box-shadow:
+        0 30px 82px rgba(0, 0, 0, 0.32),
+        inset 0 1px 0 rgba(255, 255, 255, 0.20);
+      scroll-snap-align: center;
+      cursor: pointer;
+      text-align: left;
+      isolation: isolate;
+      transition: transform 180ms ease, border-color 180ms ease, box-shadow 180ms ease, filter 180ms ease;
+    }
+
+    .bank-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(180deg, rgba(255,255,255,0.22), rgba(255,255,255,0.07) 38%, rgba(255,255,255,0.015) 100%),
+        linear-gradient(120deg, transparent 20%, rgba(255,255,255,0.12) 34%, transparent 48%);
+      mix-blend-mode: screen;
+      pointer-events: none;
+      transform: translateX(-16%);
+      transition: transform 500ms ease;
+    }
+
+    .bank-card:hover::before {
+      transform: translateX(12%);
+    }
+
+    .bank-card::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(circle at 85% 15%, rgba(255,255,255,0.22), transparent 18%),
+        radial-gradient(circle at 12% 86%, rgba(255,255,255,0.10), transparent 24%);
+      pointer-events: none;
+    }
+
+    .bank-card:hover {
+      transform: translateY(-4px);
+      filter: brightness(1.05);
+      box-shadow:
+        0 38px 90px rgba(0, 0, 0, 0.40),
+        0 0 32px rgba(94, 131, 255, 0.20),
+        inset 0 1px 0 rgba(255, 255, 255, 0.26);
+    }
+
+    .bank-card.selected {
+      border-color: rgba(255, 255, 255, 0.68);
+      box-shadow: 0 0 0 1px rgba(255,255,255,0.08), 0 34px 82px rgba(0, 0, 0, 0.40);
+    }
+
+    .bank-card:focus-visible,
+    .nav-button:focus-visible,
+    .dot:focus-visible,
+    .confirm-toggle:focus-visible {
+      outline: 3px solid rgba(255, 255, 255, 0.82);
+      outline-offset: 4px;
+    }
+
+    .card-travel {
+      background:
+        radial-gradient(circle at 86% 10%, rgba(255,255,255,0.38), transparent 24%),
+        radial-gradient(circle at 18% 88%, rgba(72,243,255,0.30), transparent 28%),
+        linear-gradient(135deg, #295cff 0%, #5a4cff 34%, #a542ff 66%, #ff65d4 100%);
+    }
+
+    .card-business {
+      background:
+        radial-gradient(circle at 86% 10%, rgba(255,255,255,0.34), transparent 24%),
+        radial-gradient(circle at 18% 88%, rgba(145,255,90,0.28), transparent 28%),
+        linear-gradient(135deg, #00a892 0%, #00d084 34%, #54df4f 66%, #d7f653 100%);
+    }
+
+    .card-debit {
+      background:
+        radial-gradient(circle at 86% 10%, rgba(255,255,255,0.38), transparent 24%),
+        radial-gradient(circle at 18% 88%, rgba(255,238,108,0.30), transparent 28%),
+        linear-gradient(135deg, #ff7d22 0%, #ff4d6d 34%, #ff7d45 66%, #ffd84f 100%);
+      color: #ffffff;
+    }
+
+    .card-credit {
+      background:
+        radial-gradient(circle at 86% 10%, rgba(255,255,255,0.36), transparent 24%),
+        radial-gradient(circle at 18% 88%, rgba(80,215,255,0.30), transparent 28%),
+        linear-gradient(135deg, #1162ff 0%, #108ee8 34%, #1ac8dc 66%, #77f1ff 100%);
+    }
+
+    .card-top,
+    .card-bottom {
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .card-top {
+      align-items: flex-start;
+      gap: 16px;
+    }
+
+    .card-label {
+      color: rgba(255, 255, 255, 0.84);
+      font-size: 11px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+    }
+
+    .card-name {
+      margin-top: 5px;
+      font-size: 20px;
+      font-weight: 790;
+      letter-spacing: -0.035em;
+      text-shadow: 0 4px 16px rgba(0,0,0,0.18);
+    }
+
+    .card-tag {
+      padding: 8px 11px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      font-size: 10px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      white-space: nowrap;
+      backdrop-filter: blur(10px);
+    }
+
+    .card-details-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 18px;
+    }
+
+    .card-chip {
+      position: relative;
+      width: 48px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, rgba(248,224,174,0.98), rgba(191,139,52,0.98));
+      box-shadow: inset 0 0 0 1px rgba(117, 74, 12, 0.28), 0 7px 16px rgba(0,0,0,0.18);
+      overflow: hidden;
+    }
+
+    .card-chip::before,
+    .card-chip::after,
+    .card-chip span::before,
+    .card-chip span::after {
+      content: "";
+      position: absolute;
+      background: rgba(122, 79, 10, 0.22);
+    }
+
+    .card-chip::before {
+      top: 6px;
+      bottom: 6px;
+      left: 15px;
+      width: 2px;
+    }
+
+    .card-chip::after {
+      top: 6px;
+      bottom: 6px;
+      right: 15px;
+      width: 2px;
+    }
+
+    .card-chip span::before {
+      left: 8px;
+      right: 8px;
+      top: 11px;
+      height: 2px;
+    }
+
+    .card-chip span::after {
+      left: 8px;
+      right: 8px;
+      bottom: 11px;
+      height: 2px;
+    }
+
+    .contactless {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      transform: rotate(90deg);
+      opacity: 0.95;
+    }
+
+    .contactless span {
+      display: block;
+      border: 2px solid rgba(255,255,255,0.92);
+      border-left-color: transparent;
+      border-top-color: transparent;
+      border-radius: 50%;
+    }
+
+    .contactless span:nth-child(1) { width: 8px; height: 8px; }
+    .contactless span:nth-child(2) { width: 14px; height: 14px; }
+    .contactless span:nth-child(3) { width: 20px; height: 20px; }
+
+    .card-pan {
+      margin-top: 18px;
+      font-size: 20px;
+      font-weight: 620;
+      letter-spacing: 0.14em;
+      color: rgba(255,255,255,0.98);
+      font-variant-numeric: tabular-nums;
+      text-shadow: 0 5px 14px rgba(0,0,0,0.18);
+    }
+
+    .balance-wrap {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 14px;
+      margin-top: 14px;
+    }
+
+    .balance-label {
+      color: rgba(255,255,255,0.82);
+      font-size: 12px;
+    }
+
+    .balance {
+      margin-top: 4px;
+      font-size: 32px;
+      font-weight: 840;
+      letter-spacing: -0.06em;
+      text-shadow: 0 6px 16px rgba(0,0,0,0.16);
+    }
+
+    .issuer-badge {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      justify-content: center;
+      min-width: 92px;
+      gap: 3px;
+    }
+
+    .issuer-tier {
+      font-size: 9px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.72);
+    }
+
+    .visa-logo {
+      font-size: 20px;
+      font-weight: 900;
+      font-style: italic;
+      letter-spacing: 0.04em;
+      color: #ffffff;
+      text-shadow: 0 4px 14px rgba(0,0,0,0.16);
+    }
+
+    .mc-badge {
+      align-items: flex-end;
+    }
+
+    .mc-logo {
+      position: relative;
+      width: 72px;
+      height: 22px;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 6px;
+    }
+
+    .mc-mark {
+      position: relative;
+      width: 36px;
+      height: 20px;
+    }
+
+    .mc-mark span {
+      position: absolute;
+      top: 0;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+    }
+
+    .mc-mark span:first-child {
+      left: 0;
+      background: rgba(255, 183, 65, 0.95);
+    }
+
+    .mc-mark span:last-child {
+      right: 0;
+      background: rgba(255, 91, 91, 0.92);
+      mix-blend-mode: screen;
+    }
+
+    .mc-text {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      color: rgba(255,255,255,0.96);
+      text-transform: lowercase;
+    }
+
+    .card-bottom {
+      align-items: end;
+      margin-top: 16px;
+      color: rgba(255, 255, 255, 0.92);
+      font-size: 12px;
+      gap: 16px;
+    }
+
+    .card-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 0;
+    }
+
+    .card-caption {
+      color: rgba(255,255,255,0.70);
+      font-size: 9px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+
+    .card-holder,
+    .card-date {
+      font-size: 12px;
+      letter-spacing: 0.10em;
+      white-space: nowrap;
+    }
+
+    .nav-button {
+      position: absolute;
+      top: 50%;
+      z-index: 4;
+      width: 40px;
+      height: 40px;
+      border: 1px solid rgba(255,255,255,0.22);
+      border-radius: 50%;
+      background: rgba(255,255,255,0.14);
+      backdrop-filter: blur(20px);
+      transform: translateY(-65%);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      font-size: 20px;
+      transition: background 160ms ease, opacity 160ms ease, transform 160ms ease;
+    }
+
+    .nav-button:hover {
+      background: rgba(255,255,255,0.22);
+      transform: translateY(-65%) scale(1.03);
+    }
+
+    .nav-button:disabled {
+      opacity: 0.28;
+      cursor: default;
+      transform: translateY(-65%);
+    }
+
+    .nav-button.prev { left: 8px; }
+    .nav-button.next { right: 8px; }
+
+    .dots {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      margin: 2px 0 28px;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      padding: 0;
+      border: 0;
+      border-radius: 999px;
+      cursor: pointer;
+      background: rgba(255,255,255,0.22);
+      transition: width 180ms ease, background 180ms ease;
+    }
+
+    .dot.active {
+      width: 24px;
+      background: rgba(255,255,255,0.88);
+    }
+
+    .controls-panel {
+      display: none;
+      border-radius: 28px;
+      padding: 22px 18px 18px;
+    }
+
+    .controls-panel.visible {
+      display: block;
+      animation: panelIn 240ms ease both;
+    }
+
+    @keyframes panelIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .panel-title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+
+    .panel-title-row h3 {
+      margin: 0;
+      font-size: 17px;
+      letter-spacing: -0.03em;
+    }
+
+    .selected-pill {
+      max-width: 55%;
+      overflow: hidden;
+      padding: 8px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,0.2);
+      background: rgba(255,255,255,0.10);
+      color: #e8edff;
+      font-size: 11px;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+
+    .control-group + .control-group {
+      margin-top: 24px;
+    }
+
+    .control-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .control-head label {
+      font-size: 13px;
+      color: #edf2ff;
+      text-transform: lowercase;
+    }
+
+    .control-value {
+      min-width: 76px;
+      padding: 8px 10px;
+      border-radius: 12px;
+      background: rgba(255,255,255,0.14);
+      border: 1px solid rgba(255,255,255,0.18);
+      text-align: center;
+      font-size: 13px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .range {
+      width: 100%;
+      height: 8px;
+      margin: 0;
+      border-radius: 999px;
+      outline: none;
+      background: linear-gradient(
+        to right,
+        #9ab2ff 0%,
+        #82ebff var(--progress),
+        rgba(255,255,255,0.14) var(--progress),
+        rgba(255,255,255,0.14) 100%
+      );
+      appearance: none;
+      cursor: pointer;
+    }
+
+    .range::-webkit-slider-thumb {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 4px solid rgba(255,255,255,0.95);
+      background: linear-gradient(135deg, #89a5ff, #7df4ff);
+      box-shadow: 0 7px 18px rgba(0,0,0,0.24);
+      appearance: none;
+    }
+
+    .range::-moz-range-thumb {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      border: 4px solid rgba(255,255,255,0.95);
+      background: linear-gradient(135deg, #89a5ff, #7df4ff);
+      box-shadow: 0 7px 18px rgba(0,0,0,0.24);
+    }
+
+    .range-meta {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 10px;
+      font-size: 10px;
+      color: rgba(232, 237, 255, 0.68);
+    }
+
+    .approval {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-top: 25px;
+      padding-top: 18px;
+      border-top: 1px solid rgba(255,255,255,0.14);
+    }
+
+    .approval.visible {
+      display: flex;
+      animation: panelIn 220ms ease both;
+    }
+
+    .approval-copy strong {
+      display: block;
+      font-size: 13px;
+      margin-bottom: 4px;
+    }
+
+    .approval-copy span {
+      color: var(--muted);
+      font-size: 11px;
+    }
+
+    .confirm-toggle {
+      position: relative;
+      width: 66px;
+      height: 36px;
+      flex: 0 0 auto;
+      border: 0;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.18);
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,0.14);
+      cursor: pointer;
+      transition: background 220ms ease;
+    }
+
+    .confirm-toggle::before {
+      content: "";
+      position: absolute;
+      top: 4px;
+      left: 4px;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: linear-gradient(180deg, #ffffff, #e9edf9);
+      box-shadow: 0 6px 16px rgba(0,0,0,0.26);
+      transition: transform 220ms ease;
+    }
+
+    .confirm-toggle::after {
+      content: "✓";
+      position: absolute;
+      left: 12px;
+      top: 8px;
+      font-size: 14px;
+      font-weight: 900;
+      color: #6f7689;
+      transition: transform 220ms ease, color 220ms ease;
+    }
+
+    .confirm-toggle.on {
+      background: linear-gradient(135deg, #36d57f, #64f2a4);
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,0.12), 0 10px 25px rgba(54,213,127,0.28);
+    }
+
+    .confirm-toggle.on::before {
+      transform: translateX(30px);
+    }
+
+    .confirm-toggle.on::after {
+      transform: translateX(30px);
+      color: var(--success-dark);
+    }
+
+    .helper {
+      margin: 18px 4px 0;
+      color: rgba(229, 236, 255, 0.62);
+      font-size: 11px;
+      text-align: center;
+      line-height: 1.5;
+    }
+
+
+    .bottom-nav {
+      position: fixed;
+      z-index: 15;
+      left: 50%;
+      bottom: calc(14px + env(safe-area-inset-bottom));
+      width: min(calc(100% - 28px), 500px);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      padding: 10px;
+      border-radius: 24px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.24), rgba(255,255,255,0.14));
+      border: 1px solid rgba(255,255,255,0.28);
+      box-shadow: 0 18px 48px rgba(13, 29, 76, 0.30);
+      backdrop-filter: blur(28px) saturate(170%);
+      -webkit-backdrop-filter: blur(28px) saturate(170%);
+      transform: translateX(-50%);
+    }
+
+    .nav-item {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      min-height: 50px;
+      padding: 7px 4px;
+      border: 0;
+      border-radius: 17px;
+      background: transparent;
+      color: rgba(245, 248, 255, 0.66);
+      cursor: pointer;
+      transition: background 180ms ease, color 180ms ease, transform 180ms ease;
+    }
+
+    .nav-item:hover {
+      background: rgba(255,255,255,0.10);
+      color: #ffffff;
+    }
+
+    .nav-item:active {
+      transform: scale(0.96);
+    }
+
+    .nav-item.active {
+      color: #ffffff;
+      background: linear-gradient(135deg, rgba(116,144,255,0.42), rgba(110,235,255,0.22));
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,0.18), 0 8px 20px rgba(45,78,166,0.22);
+    }
+
+    .nav-icon {
+      width: 22px;
+      height: 22px;
+      display: grid;
+      place-items: center;
+      font-size: 18px;
+      line-height: 1;
+    }
+
+    .nav-label {
+      font-size: 10px;
+      letter-spacing: 0.02em;
+    }
+
+    .balance {
+      transition: text-shadow 220ms ease, transform 220ms ease;
+    }
+
+    .balance.balance-updated {
+      transform: scale(1.06);
+      text-shadow:
+        0 0 18px rgba(143, 244, 255, 0.72),
+        0 6px 18px rgba(0,0,0,0.14);
+    }
+
+    @media (max-width: 430px) {
+      .nav-button {
+        display: none;
+      }
+
+      .bank-card {
+        flex-basis: 85vw;
+        height: 238px;
+      }
+
+      .balance-label {
+        margin-top: 28px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        scroll-behavior: auto !important;
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="ambient-blur one" aria-hidden="true"></div>
+  <div class="ambient-blur two" aria-hidden="true"></div>
+  <div class="ambient-blur three" aria-hidden="true"></div>
+  <div id="notification" class="notification" role="status" aria-live="polite">
+    <strong>Funds received</strong>
+    <span id="notificationText">0 added to your account.</span>
+  </div>
+
+  <main class="app">
+    <header class="topbar glass-card">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">N</div>
+        <div>
+          <h1>Nova Bank</h1>
+          <p>Good afternoon, Alex</p>
+        </div>
+      </div>
+      <div class="profile" aria-hidden="true"></div>
+    </header>
+
+    <section aria-labelledby="cardsTitle">
+      <div class="section-heading">
+        <h2 id="cardsTitle">Your cards</h2>
+        <span>Swipe or tap a card</span>
+      </div>
+
+      <div class="cards-shell">
+        <button class="nav-button prev" id="prevCard" type="button" aria-label="Previous card">‹</button>
+
+
+
+        <div class="cards-track" id="cardsTrack" tabindex="0" aria-label="Bank cards">
+          <button
+            class="bank-card card-travel"
+            type="button"
+            data-card-name="Travel Card"
+            data-balance="-280"
+            aria-label="Travel Card, balance minus 280"
+          >
+            <div class="card-top">
+              <div>
+                <div class="card-label">Nova Bank</div>
+                <div class="card-name">Travel Card</div>
+              </div>
+              <div class="card-tag">Infinite</div>
+            </div>
+            <div class="card-details-row">
+              <div class="card-chip" aria-hidden="true"><span></span></div>
+              <div class="contactless" aria-hidden="true"><span></span><span></span><span></span></div>
+            </div>
+            <div class="card-pan">4721 84•• •••• 1842</div>
+            <div class="balance-wrap">
+              <div>
+                <div class="balance-label">Current balance</div>
+                <div class="balance">-280</div>
+              </div>
+              <div class="issuer-badge">
+                <div class="visa-logo">VISA</div>
+                <div class="issuer-tier">Infinite</div>
+              </div>
+            </div>
+            <div class="card-bottom">
+              <div class="card-meta">
+                <span class="card-caption">Card holder</span>
+                <span class="card-holder">ALEX MORGAN</span>
+              </div>
+              <div class="card-meta">
+                <span class="card-caption">Valid thru</span>
+                <span class="card-date">08 / 29</span>
+              </div>
+            </div>
+          </button>
+
+          <button
+            class="bank-card card-business"
+            type="button"
+            data-card-name="Business Card"
+            data-balance="-650"
+            aria-label="Business Card, balance minus 650"
+          >
+            <div class="card-top">
+              <div>
+                <div class="card-label">Nova Bank</div>
+                <div class="card-name">Business Card</div>
+              </div>
+              <div class="card-tag">World Elite</div>
+            </div>
+            <div class="card-details-row">
+              <div class="card-chip" aria-hidden="true"><span></span></div>
+              <div class="contactless" aria-hidden="true"><span></span><span></span><span></span></div>
+            </div>
+            <div class="card-pan">4830 90•• •••• 9031</div>
+            <div class="balance-wrap">
+              <div>
+                <div class="balance-label">Current balance</div>
+                <div class="balance">-650</div>
+              </div>
+              <div class="issuer-badge mc-badge">
+                <div class="mc-logo">
+                  <div class="mc-mark" aria-hidden="true"><span></span><span></span></div>
+                  <div class="mc-text">mastercard</div>
+                </div>
+                <div class="issuer-tier">World Elite</div>
+              </div>
+            </div>
+            <div class="card-bottom">
+              <div class="card-meta">
+                <span class="card-caption">Card holder</span>
+                <span class="card-holder">ALEX MORGAN</span>
+              </div>
+              <div class="card-meta">
+                <span class="card-caption">Valid thru</span>
+                <span class="card-date">02 / 30</span>
+              </div>
+            </div>
+          </button>
+
+          <button
+            class="bank-card card-debit"
+            type="button"
+            data-card-name="Debit Card"
+            data-balance="-120"
+            aria-label="Debit Card, balance minus 120"
+          >
+            <div class="card-top">
+              <div>
+                <div class="card-label">Nova Bank</div>
+                <div class="card-name">Debit Card</div>
+              </div>
+              <div class="card-tag">Signature</div>
+            </div>
+            <div class="card-details-row">
+              <div class="card-chip" aria-hidden="true"><span></span></div>
+              <div class="contactless" aria-hidden="true"><span></span><span></span><span></span></div>
+            </div>
+            <div class="card-pan">4587 51•• •••• 5176</div>
+            <div class="balance-wrap">
+              <div>
+                <div class="balance-label">Current balance</div>
+                <div class="balance">-120</div>
+              </div>
+              <div class="issuer-badge">
+                <div class="visa-logo">VISA</div>
+                <div class="issuer-tier">Signature</div>
+              </div>
+            </div>
+            <div class="card-bottom">
+              <div class="card-meta">
+                <span class="card-caption">Card holder</span>
+                <span class="card-holder">ALEX MORGAN</span>
+              </div>
+              <div class="card-meta">
+                <span class="card-caption">Valid thru</span>
+                <span class="card-date">11 / 28</span>
+              </div>
+            </div>
+          </button>
+
+          <button
+            class="bank-card card-credit"
+            type="button"
+            data-card-name="Credit Card"
+            data-balance="-890"
+            aria-label="Credit Card, balance minus 890"
+          >
+            <div class="card-top">
+              <div>
+                <div class="card-label">Nova Bank</div>
+                <div class="card-name">Credit Card</div>
+              </div>
+              <div class="card-tag">Black</div>
+            </div>
+            <div class="card-details-row">
+              <div class="card-chip" aria-hidden="true"><span></span></div>
+              <div class="contactless" aria-hidden="true"><span></span><span></span><span></span></div>
+            </div>
+            <div class="card-pan">4972 62•• •••• 6249</div>
+            <div class="balance-wrap">
+              <div>
+                <div class="balance-label">Current balance</div>
+                <div class="balance">-890</div>
+              </div>
+              <div class="issuer-badge mc-badge">
+                <div class="mc-logo">
+                  <div class="mc-mark" aria-hidden="true"><span></span><span></span></div>
+                  <div class="mc-text">mastercard</div>
+                </div>
+                <div class="issuer-tier">Black Edition</div>
+              </div>
+            </div>
+            <div class="card-bottom">
+              <div class="card-meta">
+                <span class="card-caption">Card holder</span>
+                <span class="card-holder">ALEX MORGAN</span>
+              </div>
+              <div class="card-meta">
+                <span class="card-caption">Valid thru</span>
+                <span class="card-date">05 / 31</span>
+              </div>
+            </div>
+          </button>
+        </div>
+
+        <button class="nav-button next" id="nextCard" type="button" aria-label="Next card">›</button>
+      </div>
+
+      <div class="dots" id="dots" aria-label="Card navigation"></div>
+    </section>
+
+    <section class="controls-panel glass-card" id="controlsPanel" aria-labelledby="controlsTitle">
+      <div class="panel-title-row">
+        <h3 id="controlsTitle">Account adjustment</h3>
+        <span class="selected-pill" id="selectedCardName">Travel Card</span>
+      </div>
+
+      <div class="control-group">
+        <div class="control-head">
+          <label for="amountRange">amount</label>
+          <output class="control-value" id="amountValue" for="amountRange">0</output>
+        </div>
+        <input
+          class="range"
+          id="amountRange"
+          type="range"
+          min="0"
+          max="30000"
+          step="500"
+          value="0"
+          style="--progress: 0%;"
+        />
+        <div class="range-meta">
+          <span>0</span>
+          <span>30000</span>
+        </div>
+      </div>
+
+      <div class="control-group">
+        <div class="control-head">
+          <label for="termRange">term(months)</label>
+          <output class="control-value" id="termValue" for="termRange">3</output>
+        </div>
+        <input
+          class="range"
+          id="termRange"
+          type="range"
+          min="3"
+          max="24"
+          step="1"
+          value="3"
+          style="--progress: 0%;"
+        />
+        <div class="range-meta">
+          <span>3</span>
+          <span>24</span>
+        </div>
+      </div>
+
+      <div class="approval" id="approval">
+        <div class="approval-copy">
+          <strong>Confirm transfer</strong>
+          <span>Move the switch to approve</span>
+        </div>
+        <button
+          class="confirm-toggle"
+          id="confirmToggle"
+          type="button"
+          role="switch"
+          aria-checked="false"
+          aria-label="Confirm transfer"
+        ></button>
+      </div>
+    </section>
+
+    <p class="helper">All text is in English and all values are shown without currency symbols.</p>
+  </main>
+
+  <nav class="bottom-nav" aria-label="Main navigation">
+    <button class="nav-item active" type="button" data-section="home" aria-label="Home">
+      <span class="nav-icon" aria-hidden="true">⌂</span>
+      <span class="nav-label">Home</span>
+    </button>
+    <button class="nav-item" type="button" data-section="cards" aria-label="Cards">
+      <span class="nav-icon" aria-hidden="true">▣</span>
+      <span class="nav-label">Cards</span>
+    </button>
+    <button class="nav-item" type="button" data-section="payments" aria-label="Payments">
+      <span class="nav-icon" aria-hidden="true">↗</span>
+      <span class="nav-label">Payments</span>
+    </button>
+    <button class="nav-item" type="button" data-section="profile" aria-label="Profile">
+      <span class="nav-icon" aria-hidden="true">◉</span>
+      <span class="nav-label">Profile</span>
+    </button>
+  </nav>
+
+  <script>
+    const track = document.getElementById("cardsTrack");
+    const cards = [...document.querySelectorAll(".bank-card")];
+    const dotsContainer = document.getElementById("dots");
+    const prevButton = document.getElementById("prevCard");
+    const nextButton = document.getElementById("nextCard");
+    const controlsPanel = document.getElementById("controlsPanel");
+    const selectedCardName = document.getElementById("selectedCardName");
+    const amountRange = document.getElementById("amountRange");
+    const termRange = document.getElementById("termRange");
+    const amountValue = document.getElementById("amountValue");
+    const termValue = document.getElementById("termValue");
+    const approval = document.getElementById("approval");
+    const confirmToggle = document.getElementById("confirmToggle");
+    const notification = document.getElementById("notification");
+    const notificationText = document.getElementById("notificationText");
+
+    let activeIndex = 0;
+    let selectedCard = null;
+    let notificationTimer = null;
+    let approvalApplied = false;
+
+    const formatNumber = (value) =>
+      Number(value).toLocaleString("en-US").replace(/,/g, " ");
+
+    function animateNumber(element, startValue, endValue, duration = 750) {
+      const startTime = performance.now();
+      const difference = endValue - startValue;
+
+      element.classList.add("balance-updated");
+
+      function frame(now) {
+        const elapsed = now - startTime;
+        const progress = Math.min(elapsed / duration, 1);
+        const eased = 1 - Math.pow(1 - progress, 3);
+        const current = Math.round(startValue + difference * eased);
+
+        element.textContent = formatNumber(current);
+
+        if (progress < 1) {
+          requestAnimationFrame(frame);
+        } else {
+          element.textContent = formatNumber(endValue);
+          window.setTimeout(() => {
+            element.classList.remove("balance-updated");
+          }, 260);
+        }
+      }
+
+      requestAnimationFrame(frame);
+    }
+
+
+    function createDots() {
+      cards.forEach((_, index) => {
+        const dot = document.createElement("button");
+        dot.type = "button";
+        dot.className = "dot";
+        dot.setAttribute("aria-label", `Go to card ${index + 1}`);
+        dot.addEventListener("click", () => scrollToCard(index));
+        dotsContainer.appendChild(dot);
+      });
+      updateNavigation();
+    }
+
+    function getCardCenterDistance(card) {
+      const trackRect = track.getBoundingClientRect();
+      const cardRect = card.getBoundingClientRect();
+      const trackCenter = trackRect.left + trackRect.width / 2;
+      const cardCenter = cardRect.left + cardRect.width / 2;
+      return Math.abs(trackCenter - cardCenter);
+    }
+
+    function updateActiveCardFromScroll() {
+      let nearestIndex = 0;
+      let nearestDistance = Infinity;
+
+      cards.forEach((card, index) => {
+        const distance = getCardCenterDistance(card);
+        if (distance < nearestDistance) {
+          nearestDistance = distance;
+          nearestIndex = index;
+        }
+      });
+
+      activeIndex = nearestIndex;
+      updateNavigation();
+    }
+
+    function updateNavigation() {
+      [...dotsContainer.children].forEach((dot, index) => {
+        dot.classList.toggle("active", index === activeIndex);
+        dot.setAttribute("aria-current", index === activeIndex ? "true" : "false");
+      });
+
+      prevButton.disabled = activeIndex === 0;
+      nextButton.disabled = activeIndex === cards.length - 1;
+    }
+
+    function scrollToCard(index) {
+      const safeIndex = Math.max(0, Math.min(cards.length - 1, index));
+      cards[safeIndex].scrollIntoView({
+        behavior: "smooth",
+        block: "nearest",
+        inline: "center"
+      });
+      activeIndex = safeIndex;
+      updateNavigation();
+    }
+
+    function updateRange(range, output) {
+      const min = Number(range.min);
+      const max = Number(range.max);
+      const value = Number(range.value);
+      const progress = ((value - min) / (max - min)) * 100;
+      range.style.setProperty("--progress", `${progress}%`);
+      output.textContent = formatNumber(value);
+    }
+
+    function resetConfirmation() {
+      confirmToggle.classList.remove("on");
+      confirmToggle.setAttribute("aria-checked", "false");
+      approvalApplied = false;
+    }
+
+    function updateApprovalVisibility() {
+      const valuesChanged =
+        Number(amountRange.value) > Number(amountRange.min) ||
+        Number(termRange.value) > Number(termRange.min);
+
+      approval.classList.toggle("visible", valuesChanged);
+
+      if (!valuesChanged) {
+        resetConfirmation();
+      }
+    }
+
+    function selectCard(card, index) {
+      selectedCard = card;
+      cards.forEach((item) => item.classList.toggle("selected", item === card));
+      selectedCardName.textContent = card.dataset.cardName;
+      controlsPanel.classList.add("visible");
+      scrollToCard(index);
+      resetConfirmation();
+
+      requestAnimationFrame(() => {
+        controlsPanel.scrollIntoView({
+          behavior: "smooth",
+          block: "nearest"
+        });
+      });
+    }
+
+    function updateCardBalance(card, delta) {
+      if (!card) return;
+
+      const balanceNode = card.querySelector(".balance");
+      const currentBalance = Number(card.dataset.balance || "0");
+      const nextBalance = currentBalance + Number(delta || 0);
+
+      card.dataset.balance = String(nextBalance);
+      animateNumber(balanceNode, currentBalance, nextBalance);
+      card.setAttribute(
+        "aria-label",
+        `${card.dataset.cardName}, balance ${nextBalance < 0 ? "minus " : ""}${formatNumber(Math.abs(nextBalance))}`
+      );
+    }
+
+    function showNotification(amount, cardName) {
+      notificationText.textContent = `${formatNumber(amount)} added to ${cardName}.`;
+      notification.classList.add("show");
+
+      window.clearTimeout(notificationTimer);
+      notificationTimer = window.setTimeout(() => {
+        notification.classList.remove("show");
+      }, 3200);
+    }
+
+    cards.forEach((card, index) => {
+      card.addEventListener("click", () => selectCard(card, index));
+    });
+
+    amountRange.addEventListener("input", () => {
+      updateRange(amountRange, amountValue);
+      updateApprovalVisibility();
+      resetConfirmation();
+    });
+
+    termRange.addEventListener("input", () => {
+      updateRange(termRange, termValue);
+      updateApprovalVisibility();
+      resetConfirmation();
+    });
+
+    confirmToggle.addEventListener("click", () => {
+      const willTurnOn = !confirmToggle.classList.contains("on");
+      confirmToggle.classList.toggle("on", willTurnOn);
+      confirmToggle.setAttribute("aria-checked", String(willTurnOn));
+
+      if (!willTurnOn) {
+        return;
+      }
+
+      if (approvalApplied) {
+        return;
+      }
+
+      const amount = Number(amountRange.value);
+
+      if (amount > 0 && selectedCard) {
+        updateCardBalance(selectedCard, amount);
+        showNotification(amount, selectedCard.dataset.cardName);
+      } else if (selectedCard) {
+        notificationText.textContent = `0 added to ${selectedCard.dataset.cardName}.`;
+        notification.classList.add("show");
+        window.clearTimeout(notificationTimer);
+        notificationTimer = window.setTimeout(() => {
+          notification.classList.remove("show");
+        }, 2200);
+      }
+
+      approvalApplied = true;
+    });
+
+    prevButton.addEventListener("click", () => scrollToCard(activeIndex - 1));
+    nextButton.addEventListener("click", () => scrollToCard(activeIndex + 1));
+
+    track.addEventListener("keydown", (event) => {
+      if (event.key === "ArrowLeft") {
+        event.preventDefault();
+        scrollToCard(activeIndex - 1);
+      }
+      if (event.key === "ArrowRight") {
+        event.preventDefault();
+        scrollToCard(activeIndex + 1);
+      }
+    });
+
+    let scrollEndTimer;
+    track.addEventListener("scroll", () => {
+      window.clearTimeout(scrollEndTimer);
+      scrollEndTimer = window.setTimeout(updateActiveCardFromScroll, 70);
+    }, { passive: true });
+
+    window.addEventListener("resize", updateActiveCardFromScroll);
+
+
+    const navItems = [...document.querySelectorAll(".nav-item")];
+
+    navItems.forEach((item) => {
+      item.addEventListener("click", () => {
+        navItems.forEach((navItem) => navItem.classList.toggle("active", navItem === item));
+
+        const section = item.dataset.section;
+
+        if (section === "home") {
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+
+        if (section === "cards") {
+          document.getElementById("cardsTitle")?.scrollIntoView({
+            behavior: "smooth",
+            block: "start"
+          });
+        }
+
+        if (section === "payments") {
+          controlsPanel.classList.add("visible");
+          controlsPanel.scrollIntoView({
+            behavior: "smooth",
+            block: "center"
+          });
+        }
+
+        if (section === "profile") {
+          document.querySelector(".topbar")?.scrollIntoView({
+            behavior: "smooth",
+            block: "start"
+          });
+        }
+      });
+    });
+
+    createDots();
+    updateRange(amountRange, amountValue);
+    updateRange(termRange, termValue);
+    updateApprovalVisibility();
+  </script>
+</body>
+</html>
